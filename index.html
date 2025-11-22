@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Selección de Cartas</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <h1>Selección de Cartas</h1>
+  <table id="tabla">
+    <tr><th>Cargando...</th></tr>
+  </table>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    // --- CAMBIA ESTO ---
+    const SUPABASE_URL = "https://thehsyxfaxpvvjqgyccd.supabase.co";          // ejemplo: https://abcdxyz.supabase.co
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DiiG19SaiPadyUHur9pMDg_P3s_0-Mu"; // tu publishable key
+    const TABLA = "ALBA";             // por ejemplo: cartas
+    // ---------------------
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    async function cargarDatos() {
+      const { data, error } = await supabase.from(TABLA).select("*");
+      if (error) {
+        console.error(error);
+        document.getElementById("tabla").innerHTML = "<tr><td>Error al cargar datos</td></tr>";
+        return;
+      }
+      if (data.length === 0) {
+        document.getElementById("tabla").innerHTML = "<tr><td>No hay datos</td></tr>";
+        return;
+      }
+
+      // Construir cabeceras
+      let html = "<tr>";
+      Object.keys(data[0]).forEach(c => { html += `<th>${c}</th>` });
+      html += "</tr>";
+
+      // Construir filas
+      data.forEach(fila => {
+        html += "<tr>";
+        Object.values(fila).forEach(v => { html += `<td>${v}</td>` });
+        html += "</tr>";
+      });
+
+      document.getElementById("tabla").innerHTML = html;
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>
