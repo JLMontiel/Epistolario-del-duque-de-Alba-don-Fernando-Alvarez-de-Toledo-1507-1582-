@@ -58,3 +58,38 @@
   </script>
 </body>
 </html>
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+const SUPABASE_URL = "https://thehsyxfaxpvvjqgyccd.supabase.co";  
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DiiG19SaiPadyUHur9pMDg_P3s_0-Mu";  // la publishable key de tu proyecto
+const TABLA = "Alba"; // nombre de tu tabla
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+async function cargarDatos() {
+  const { data, error } = await supabase.from(TABLA).select("*");
+  if (error) {
+    console.error(error);
+    document.getElementById("tabla").innerHTML = "<tr><td>Error al cargar datos</td></tr>";
+    return;
+  }
+  if (data.length === 0) {
+    document.getElementById("tabla").innerHTML = "<tr><td>No hay datos</td></tr>";
+    return;
+  }
+
+  let html = "<tr>";
+  Object.keys(data[0]).forEach(c => html += `<th>${c}</th>`);
+  html += "</tr>";
+
+  data.forEach(fila => {
+    html += "<tr>";
+    Object.values(fila).forEach(v => html += `<td>${v}</td>`);
+    html += "</tr>`;
+  });
+
+  document.getElementById("tabla").innerHTML = html;
+}
+
+cargarDatos();
+
